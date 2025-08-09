@@ -217,11 +217,11 @@ export default function Guardian() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden h-screen">
         {/* Header */}
-        <header className="bg-guardian-slate border-b border-guardian-surface px-6 py-4">
+        <header className="bg-guardian-slate border-b border-guardian-surface px-6 py-3 flex-shrink-0">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-white">{tabTitles[activeTab]}</h2>
+            <h2 className="text-xl font-bold text-white">{tabTitles[activeTab]}</h2>
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-400">
                 <span>Last Updated: </span>
@@ -231,6 +231,7 @@ export default function Guardian() {
                 onClick={() => refreshMutation.mutate()}
                 disabled={refreshMutation.isPending}
                 className="bg-guardian-blue hover:bg-blue-600"
+                size="sm"
               >
                 <FolderSync className={`mr-2 h-4 w-4 ${refreshMutation.isPending ? 'animate-spin' : ''}`} />
                 Refresh
@@ -240,12 +241,12 @@ export default function Guardian() {
         </header>
 
         {/* Tab Content */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-4 min-h-0">
           {/* Dashboard Tab */}
           {activeTab === "dashboard" && (
-            <div className="space-y-6">
+            <div className="space-y-4 h-full">
               {/* Security Overview Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="bg-guardian-slate border-guardian-slate">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
@@ -308,44 +309,48 @@ export default function Guardian() {
               </div>
 
               {/* Charts Section */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-guardian-slate border-guardian-slate">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-white">Threat Level Trends</h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-48">
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-white">Threat Level Trends</h3>
                       <Button variant="ghost" size="sm">
-                        <Download className="h-4 w-4" />
+                        <Download className="h-3 w-3" />
                       </Button>
                     </div>
-                    <ThreatChart />
+                    <div className="flex-1 min-h-0">
+                      <ThreatChart />
+                    </div>
                   </CardContent>
                 </Card>
                 
-                <Card className="bg-guardian-slate border-guardian-slate">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-white">Security Tool Status</h3>
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-white">Security Tool Status</h3>
                       <Button variant="ghost" size="sm">
-                        <Download className="h-4 w-4" />
+                        <Download className="h-3 w-3" />
                       </Button>
                     </div>
-                    <ToolStatusChart tools={systemStatus?.tools} />
+                    <div className="flex-1 min-h-0">
+                      <ToolStatusChart tools={systemStatus?.tools} />
+                    </div>
                   </CardContent>
                 </Card>
               </div>
 
               {/* Recent Activity */}
-              <Card className="bg-guardian-slate border-guardian-slate">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-white mb-4">Recent Security Events</h3>
-                  <div className="space-y-3">
+              <Card className="bg-guardian-slate border-guardian-slate flex-1 min-h-0">
+                <CardContent className="p-3 h-full flex flex-col">
+                  <h3 className="text-sm font-semibold text-white mb-3">Recent Security Events</h3>
+                  <div className="space-y-2 overflow-y-auto flex-1">
                     {logsData?.logs.slice(0, 3).map((event) => (
-                      <div key={event.id} className="flex items-center justify-between p-3 bg-guardian-surface rounded-lg">
-                        <div className="flex items-center space-x-3">
+                      <div key={event.id} className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                        <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-guardian-success rounded-full"></div>
                           <div>
-                            <p className="text-white font-medium">{event.message}</p>
-                            <p className="text-gray-400 text-sm">{new Date(event.timestamp).toLocaleString()}</p>
+                            <p className="text-white font-medium text-sm">{event.message}</p>
+                            <p className="text-gray-400 text-xs">{new Date(event.timestamp).toLocaleString()}</p>
                           </div>
                         </div>
                         {getSeverityBadge(event.severity)}

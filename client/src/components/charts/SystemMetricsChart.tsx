@@ -79,5 +79,5 @@ export default function SystemMetricsChart() {
     };
   }, [systemStatus]);
 
-  return <canvas ref={chartRef} className="w-full h-28" />;
+  return <canvas ref={chartRef} className="w-full h-full" />;
 }
