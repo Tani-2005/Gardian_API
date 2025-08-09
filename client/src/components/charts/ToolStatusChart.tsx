@@ -73,5 +73,5 @@ export default function ToolStatusChart({ tools }: ToolStatusChartProps) {
     };
   }, [tools]);
 
-  return <canvas ref={chartRef} className="w-full h-32" />;
+  return <canvas ref={chartRef} className="w-full h-24" />;
 }

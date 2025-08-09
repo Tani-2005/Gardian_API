@@ -71,5 +71,5 @@ export default function ThreatChart() {
     };
   }, []);
 
-  return <canvas ref={chartRef} className="w-full h-32" />;
+  return <canvas ref={chartRef} className="w-full h-24" />;
 }
