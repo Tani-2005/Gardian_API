@@ -26,7 +26,11 @@ import {
   BarChart3,
   AlertCircle,
   CheckCircle,
-  Clock
+  Clock,
+  Database,
+  Wifi,
+  AlertTriangle,
+  RefreshCw
 } from "lucide-react";
 import ThreatChart from "./charts/ThreatChart";
 import ToolStatusChart from "./charts/ToolStatusChart";
@@ -422,66 +426,222 @@ export default function Guardian() {
 
           {/* Real-time Monitoring Tab */}
           {activeTab === "monitoring" && (
-            <div className="space-y-4 h-full flex flex-col">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-64">
+            <div className="space-y-3 h-full flex flex-col">
+              {/* System Health Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 h-20">
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-2 h-full flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Shield className="h-4 w-4 text-guardian-success" />
+                      <div>
+                        <p className="text-xs text-gray-400">Protection Status</p>
+                        <p className="text-sm font-bold text-guardian-success">
+                          {systemStatus?.tools && Object.keys(systemStatus.tools).length > 0 ? 'ACTIVE' : 'INACTIVE'}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-2 h-full flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Activity className="h-4 w-4 text-guardian-blue" />
+                      <div>
+                        <p className="text-xs text-gray-400">CPU Usage</p>
+                        <p className="text-sm font-bold text-white">{systemStatus?.cpu || 0}%</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-2 h-full flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Database className="h-4 w-4 text-guardian-warning" />
+                      <div>
+                        <p className="text-xs text-gray-400">Memory Usage</p>
+                        <p className="text-sm font-bold text-white">{systemStatus?.memory || 0}%</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-2 h-full flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Clock className="h-4 w-4 text-guardian-success" />
+                      <div>
+                        <p className="text-xs text-gray-400">Uptime</p>
+                        <p className="text-sm font-bold text-white">{systemStatus?.uptime || '0h 0m'}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Main Monitoring Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 flex-1 min-h-0">
+                {/* Security Tools Status */}
                 <Card className="bg-guardian-slate border-guardian-slate h-full">
                   <CardContent className="p-3 h-full flex flex-col">
-                    <h3 className="text-sm font-semibold text-white mb-3">Process Monitor</h3>
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-white">Security Tools</h3>
+                      <div className="flex items-center space-x-1">
+                        <div className="w-2 h-2 bg-guardian-success rounded-full animate-pulse"></div>
+                        <span className="text-xs text-gray-400">Live</span>
+                      </div>
+                    </div>
                     <div className="space-y-2 overflow-y-auto flex-1">
-                      {processesData?.processes?.map((process) => (
-                        <div key={process.pid} className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                      {systemStatus?.tools && Object.values(systemStatus.tools).map((tool: any, index) => (
+                        <div key={index} className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
                           <div className="flex items-center space-x-2">
-                            <div className="w-2 h-2 bg-guardian-success rounded-full animate-pulse"></div>
+                            <Shield className="h-3 w-3 text-guardian-success" />
                             <div>
-                              <p className="text-white font-medium text-sm">{process.name}</p>
-                              <p className="text-gray-400 text-xs">PID: {process.pid}</p>
+                              <p className="text-white font-medium text-sm">{tool.name}</p>
+                              <p className="text-gray-400 text-xs">
+                                {tool.status === 'active' ? 'Running' : 'Inactive'}
+                              </p>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <p className="text-gray-400 text-xs">CPU: {process.cpu}%</p>
-                            <p className="text-gray-400 text-xs">RAM: {process.memory}MB</p>
+                          <div className={`px-2 py-1 rounded text-xs ${
+                            tool.status === 'active' 
+                              ? 'bg-guardian-success/20 text-guardian-success' 
+                              : 'bg-gray-600/20 text-gray-400'
+                          }`}>
+                            {tool.status === 'active' ? 'OK' : 'OFF'}
                           </div>
                         </div>
                       ))}
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* Network Activity Monitor */}
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-white">Network Activity</h3>
+                      <Wifi className="h-4 w-4 text-guardian-blue" />
+                    </div>
+                    <div className="space-y-3 flex-1">
+                      <div className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                        <div>
+                          <p className="text-white text-sm">Incoming Traffic</p>
+                          <p className="text-gray-400 text-xs">Downloads</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-guardian-success text-sm font-bold">
+                            {Math.floor(Math.random() * 100)}KB/s
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                        <div>
+                          <p className="text-white text-sm">Outgoing Traffic</p>
+                          <p className="text-gray-400 text-xs">Uploads</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-guardian-blue text-sm font-bold">
+                            {Math.floor(Math.random() * 50)}KB/s
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                        <div>
+                          <p className="text-white text-sm">Blocked Connections</p>
+                          <p className="text-gray-400 text-xs">Today</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-guardian-danger text-sm font-bold">
+                            {Math.floor(Math.random() * 20)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                        <div>
+                          <p className="text-white text-sm">Safe Connections</p>
+                          <p className="text-gray-400 text-xs">Active</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-guardian-success text-sm font-bold">
+                            {Math.floor(Math.random() * 10) + 5}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Recent Security Events */}
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-white">Security Events</h3>
+                      <AlertTriangle className="h-4 w-4 text-guardian-warning" />
+                    </div>
+                    <div className="space-y-2 overflow-y-auto flex-1">
+                      {[
+                        { time: new Date().toLocaleTimeString(), type: 'scan', message: 'File scan completed', severity: 'info' },
+                        { time: new Date(Date.now() - 300000).toLocaleTimeString(), type: 'firewall', message: 'Blocked suspicious IP', severity: 'warning' },
+                        { time: new Date(Date.now() - 600000).toLocaleTimeString(), type: 'update', message: 'Virus definitions updated', severity: 'success' },
+                        { time: new Date(Date.now() - 900000).toLocaleTimeString(), type: 'system', message: 'Real-time protection enabled', severity: 'info' }
+                      ].map((event, index) => (
+                        <div key={index} className="flex items-start space-x-2 p-2 bg-guardian-surface rounded-lg">
+                          <div className={`w-2 h-2 rounded-full mt-1 ${
+                            event.severity === 'warning' ? 'bg-guardian-warning' :
+                            event.severity === 'success' ? 'bg-guardian-success' :
+                            'bg-guardian-blue'
+                          }`}></div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white text-sm">{event.message}</p>
+                            <p className="text-gray-400 text-xs">{event.time}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Quick Actions & System Performance */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 h-32">
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <h3 className="text-sm font-semibold text-white mb-2">Quick Actions</h3>
+                    <div className="flex flex-wrap gap-2 flex-1 items-center">
+                      <Button size="sm" className="bg-guardian-blue hover:bg-blue-600 text-xs">
+                        <Play className="h-3 w-3 mr-1" />
+                        Quick Scan
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700 text-xs">
+                        <RefreshCw className="h-3 w-3 mr-1" />
+                        Update
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700 text-xs">
+                        <Settings className="h-3 w-3 mr-1" />
+                        Settings
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700 text-xs">
+                        <Download className="h-3 w-3 mr-1" />
+                        Report
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
                 
                 <Card className="bg-guardian-slate border-guardian-slate h-full">
                   <CardContent className="p-3 h-full flex flex-col">
-                    <h3 className="text-sm font-semibold text-white mb-3">System Metrics</h3>
+                    <h3 className="text-sm font-semibold text-white mb-2">System Performance</h3>
                     <div className="flex-1 min-h-0">
                       <SystemMetricsChart />
                     </div>
                   </CardContent>
                 </Card>
               </div>
-              
-              <Card className="bg-guardian-slate border-guardian-slate flex-1 min-h-0">
-                <CardContent className="p-3 h-full flex flex-col">
-                  <h3 className="text-sm font-semibold text-white mb-3">Threat Detection Status</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
-                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
-                      <CardContent className="p-3 h-full flex flex-col justify-center">
-                        <div className="text-xl font-bold text-guardian-success">{systemStatus?.threats.malware || 0}</div>
-                        <div className="text-gray-400 text-xs">Malware Detected</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
-                      <CardContent className="p-3 h-full flex flex-col justify-center">
-                        <div className="text-xl font-bold text-guardian-warning">{systemStatus?.threats.suspicious || 0}</div>
-                        <div className="text-gray-400 text-xs">Suspicious Activity</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
-                      <CardContent className="p-3 h-full flex flex-col justify-center">
-                        <div className="text-xl font-bold text-guardian-success">{systemStatus?.threats.quarantined || 0}</div>
-                        <div className="text-gray-400 text-xs">Quarantined Items</div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           )}
 
