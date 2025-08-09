@@ -422,24 +422,24 @@ export default function Guardian() {
 
           {/* Real-time Monitoring Tab */}
           {activeTab === "monitoring" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-guardian-slate border-guardian-slate">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold text-white mb-4">Process Monitor</h3>
-                    <div className="space-y-3 max-h-96 overflow-y-auto">
+            <div className="space-y-4 h-full flex flex-col">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-64">
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <h3 className="text-sm font-semibold text-white mb-3">Process Monitor</h3>
+                    <div className="space-y-2 overflow-y-auto flex-1">
                       {processesData?.processes?.map((process) => (
-                        <div key={process.pid} className="flex items-center justify-between p-3 bg-guardian-surface rounded-lg">
-                          <div className="flex items-center space-x-3">
+                        <div key={process.pid} className="flex items-center justify-between p-2 bg-guardian-surface rounded-lg">
+                          <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-guardian-success rounded-full animate-pulse"></div>
                             <div>
-                              <p className="text-white font-medium">{process.name}</p>
+                              <p className="text-white font-medium text-sm">{process.name}</p>
                               <p className="text-gray-400 text-xs">PID: {process.pid}</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="text-gray-400 text-sm">CPU: {process.cpu}%</p>
-                            <p className="text-gray-400 text-sm">RAM: {process.memory}MB</p>
+                            <p className="text-gray-400 text-xs">CPU: {process.cpu}%</p>
+                            <p className="text-gray-400 text-xs">RAM: {process.memory}MB</p>
                           </div>
                         </div>
                       ))}
@@ -447,34 +447,36 @@ export default function Guardian() {
                   </CardContent>
                 </Card>
                 
-                <Card className="bg-guardian-slate border-guardian-slate">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold text-white mb-4">System Metrics</h3>
-                    <SystemMetricsChart />
+                <Card className="bg-guardian-slate border-guardian-slate h-full">
+                  <CardContent className="p-3 h-full flex flex-col">
+                    <h3 className="text-sm font-semibold text-white mb-3">System Metrics</h3>
+                    <div className="flex-1 min-h-0">
+                      <SystemMetricsChart />
+                    </div>
                   </CardContent>
                 </Card>
               </div>
               
-              <Card className="bg-guardian-slate border-guardian-slate">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-white mb-4">Threat Detection Status</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Card className="bg-guardian-surface border-guardian-surface text-center">
-                      <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-guardian-success">{systemStatus?.threats.malware || 0}</div>
-                        <div className="text-gray-400 text-sm">Malware Detected</div>
+              <Card className="bg-guardian-slate border-guardian-slate flex-1 min-h-0">
+                <CardContent className="p-3 h-full flex flex-col">
+                  <h3 className="text-sm font-semibold text-white mb-3">Threat Detection Status</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
+                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
+                      <CardContent className="p-3 h-full flex flex-col justify-center">
+                        <div className="text-xl font-bold text-guardian-success">{systemStatus?.threats.malware || 0}</div>
+                        <div className="text-gray-400 text-xs">Malware Detected</div>
                       </CardContent>
                     </Card>
-                    <Card className="bg-guardian-surface border-guardian-surface text-center">
-                      <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-guardian-warning">{systemStatus?.threats.suspicious || 0}</div>
-                        <div className="text-gray-400 text-sm">Suspicious Activity</div>
+                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
+                      <CardContent className="p-3 h-full flex flex-col justify-center">
+                        <div className="text-xl font-bold text-guardian-warning">{systemStatus?.threats.suspicious || 0}</div>
+                        <div className="text-gray-400 text-xs">Suspicious Activity</div>
                       </CardContent>
                     </Card>
-                    <Card className="bg-guardian-surface border-guardian-surface text-center">
-                      <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-guardian-success">{systemStatus?.threats.quarantined || 0}</div>
-                        <div className="text-gray-400 text-sm">Quarantined Items</div>
+                    <Card className="bg-guardian-surface border-guardian-surface text-center h-full">
+                      <CardContent className="p-3 h-full flex flex-col justify-center">
+                        <div className="text-xl font-bold text-guardian-success">{systemStatus?.threats.quarantined || 0}</div>
+                        <div className="text-gray-400 text-xs">Quarantined Items</div>
                       </CardContent>
                     </Card>
                   </div>
