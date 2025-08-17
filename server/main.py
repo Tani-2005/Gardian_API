@@ -8,6 +8,9 @@ from pydantic import BaseModel
 import monitors
 import tools
 import logger
+import json
+import sys
+from threat_monitor import threat_monitor
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -40,12 +43,25 @@ class ToolStatus(BaseModel):
 discovered_tools = {}
 threat_detected = False
 
+def send_notification(notification_data):
+    """Send threat notification via stdout for Node.js to pick up"""
+    try:
+        print(f"THREAT_NOTIFICATION:{json.dumps(notification_data)}", flush=True)
+    except Exception as e:
+        logger.log_event("error", "Guardian API", f"Failed to send notification: {e}", "notification")
+
 @app.on_event("startup")
 async def startup_event():
     """Initialize the Guardian system on startup"""
     global discovered_tools
     logger.log_event("system", "Guardian API", "Guardian Security API started", "startup")
     discovered_tools = tools.discover_tools()
+    
+    # Register notification callback and start threat monitoring
+    threat_monitor.add_notification_callback(send_notification)
+    threat_monitor.start_monitoring()
+    
+    print("Guardian API: Threat monitoring started", flush=True)
 
 @app.get("/")
 async def root():
@@ -141,6 +157,27 @@ async def clear_threat():
     threat_detected = False
     logger.log_event("security", "Guardian API", "Threat simulation cleared", "clear")
     return {"status": "threat_cleared", "message": "Threat simulation cleared"}
+
+@app.get("/api/test_notification")
+async def test_notification():
+    """Test endpoint to trigger a sample threat notification"""
+    test_notification = {
+        'id': f"test_{int(datetime.now().timestamp() * 1000)}",
+        'timestamp': datetime.now().isoformat(),
+        'tool': 'Guardian Test System',
+        'severity': 'high',
+        'type': 'test_threat',
+        'threat_type': 'virus',
+        'title': 'Test Alert: Sample Virus Detected',
+        'message': 'This is a test notification to verify the threat detection system is working properly.',
+        'file_path': 'C:\\Users\\Test\\Downloads\\test_file.exe',
+        'threat_name': 'Test.Virus.Sample',
+        'action_required': 'review',
+        'notification_type': 'security_alert'
+    }
+    
+    send_notification(test_notification)
+    return {"message": "Test notification sent", "success": True}
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))

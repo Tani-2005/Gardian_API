@@ -35,11 +35,13 @@ import {
 import ThreatChart from "./charts/ThreatChart";
 import ToolStatusChart from "./charts/ToolStatusChart";
 import SystemMetricsChart from "./charts/SystemMetricsChart";
+import NotificationSystem from "./NotificationSystem";
 import type { SystemStatus, SecurityEvent, ActionRequest } from "@shared/schema";
 
 export default function Guardian() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [lastUpdated, setLastUpdated] = useState(new Date().toLocaleString());
+  const [notificationCount, setNotificationCount] = useState(0);
   const queryClient = useQueryClient();
 
   // Queries
@@ -230,6 +232,9 @@ export default function Guardian() {
               <div className="text-sm text-gray-400">
                 <span>Last Updated: </span>
                 <span className="text-white">{lastUpdated}</span>
+              </div>
+              <div className="relative">
+                <NotificationSystem onNotificationUpdate={setNotificationCount} />
               </div>
               <Button 
                 onClick={() => refreshMutation.mutate()}
@@ -613,9 +618,17 @@ export default function Guardian() {
                   <CardContent className="p-3 h-full flex flex-col">
                     <h3 className="text-sm font-semibold text-white mb-2">Quick Actions</h3>
                     <div className="flex flex-wrap gap-2 flex-1 items-center">
-                      <Button size="sm" className="bg-guardian-blue hover:bg-blue-600 text-xs">
+                      <Button 
+                        size="sm" 
+                        className="bg-guardian-blue hover:bg-blue-600 text-xs"
+                        onClick={() => {
+                          fetch('/api/test_notification')
+                            .then(() => console.log('Test notification triggered'))
+                            .catch(e => console.error('Failed to trigger test notification:', e));
+                        }}
+                      >
                         <Play className="h-3 w-3 mr-1" />
-                        Quick Scan
+                        Test Alert
                       </Button>
                       <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700 text-xs">
                         <RefreshCw className="h-3 w-3 mr-1" />

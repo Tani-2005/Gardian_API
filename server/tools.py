@@ -46,15 +46,93 @@ def discover_tools() -> Dict[str, Dict[str, str]]:
             "service": True
         },
         
-        # Other security tools
+        # Commercial Antivirus Solutions
+        "Norton": {
+            "windows": [
+                "C:\\Program Files\\Norton Security\\Engine\\*\\ccSvcHst.exe",
+                "C:\\Program Files (x86)\\Norton Security\\Engine\\*\\ccSvcHst.exe",
+                "C:\\Program Files\\NortonLifeLock\\Norton.exe"
+            ],
+            "commands": ["norton"]
+        },
+        "McAfee": {
+            "windows": [
+                "C:\\Program Files\\McAfee\\Agent\\masvc.exe",
+                "C:\\Program Files\\McAfee\\MSC\\mcuihost.exe",
+                "C:\\Program Files (x86)\\McAfee\\MSC\\mcuihost.exe"
+            ],
+            "commands": ["mcafee"]
+        },
+        "Kaspersky": {
+            "windows": [
+                "C:\\Program Files (x86)\\Kaspersky Lab\\*\\avp.exe",
+                "C:\\Program Files\\Kaspersky Lab\\*\\avp.exe"
+            ],
+            "commands": ["kaspersky"]
+        },
+        "Avast": {
+            "windows": [
+                "C:\\Program Files\\AVAST Software\\Avast\\AvastUI.exe",
+                "C:\\Program Files (x86)\\AVAST Software\\Avast\\AvastUI.exe"
+            ],
+            "commands": ["avast"]
+        },
+        "AVG": {
+            "windows": [
+                "C:\\Program Files\\AVG\\Antivirus\\AVGUI.exe",
+                "C:\\Program Files (x86)\\AVG\\Antivirus\\AVGUI.exe"
+            ],
+            "commands": ["avg"]
+        },
+        "Bitdefender": {
+            "windows": [
+                "C:\\Program Files\\Bitdefender\\Bitdefender Security\\bdagent.exe",
+                "C:\\Program Files (x86)\\Bitdefender\\*\\bdagent.exe"
+            ],
+            "commands": ["bitdefender"]
+        },
+        "ESET": {
+            "windows": [
+                "C:\\Program Files\\ESET\\ESET Security\\ecmd.exe",
+                "C:\\Program Files (x86)\\ESET\\ESET Security\\ecmd.exe"
+            ],
+            "commands": ["eset"]
+        },
+        "Trend Micro": {
+            "windows": [
+                "C:\\Program Files\\Trend Micro\\*\\UfSeAgnt.exe",
+                "C:\\Program Files (x86)\\Trend Micro\\*\\UfSeAgnt.exe"
+            ],
+            "commands": ["trendmicro"]
+        },
         "Sophos": {
             "windows": ["C:\\Program Files\\Sophos\\Sophos Endpoint Agent\\SavService.exe"],
             "linux": ["/opt/sophos-av/bin/savdctl"],
             "commands": ["sophos"]
         },
-        "McAfee": {
-            "windows": ["C:\\Program Files\\McAfee\\Agent\\masvc.exe"],
-            "commands": ["mcafee"]
+        "Malwarebytes": {
+            "windows": [
+                "C:\\Program Files\\Malwarebytes\\Anti-Malware\\mbam.exe",
+                "C:\\Program Files (x86)\\Malwarebytes\\Anti-Malware\\mbam.exe"
+            ],
+            "commands": ["malwarebytes"]
+        },
+        
+        # Network Security Tools
+        "pfSense": {
+            "linux": ["/usr/local/bin/pfctl"],
+            "commands": ["pfctl"]
+        },
+        "Snort": {
+            "linux": ["/usr/sbin/snort", "/usr/local/bin/snort"],
+            "windows": ["C:\\Snort\\bin\\snort.exe"],
+            "commands": ["snort"]
+        },
+        
+        # System Security
+        "Windows Firewall Advanced": {
+            "windows": ["netsh"],
+            "service": True
         }
     }
     
